@@ -1,6 +1,7 @@
 blog_store/
 coverage/
 dist/
+dist-spring-boot/
 docs/
 node_modules/
 package-lock.json

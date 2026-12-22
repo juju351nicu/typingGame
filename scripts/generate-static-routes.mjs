@@ -102,7 +102,21 @@ const isExecutedDirectly =
   import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isExecutedDirectly) {
-  generateStaticRoutes()
+  const springBootBuild = process.argv[2] === "--spring-boot";
+  const generateRoutes = springBootBuild
+    ? async () => {
+        const postsJson = await readFile(DEFAULT_POSTS_INDEX_PATH, "utf8");
+        const routes = createStaticRoutePaths(JSON.parse(postsJson));
+        await writeFile(
+          path.join(ROOT_DIR, "dist-spring-boot", "frontend-routes.txt"),
+          `${routes.join("\n")}\n`,
+          "utf8"
+        );
+        return routes;
+      }
+    : generateStaticRoutes;
+
+  generateRoutes()
     .then((routes) => {
       console.log(`Generated static routes: ${routes.length}`);
     })

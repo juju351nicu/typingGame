@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/generate-static-routes.mjs",
+    "build:jar": "vite build --mode spring-boot && node scripts/generate-static-routes.mjs --spring-boot",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:video": "playwright test --project=showcase-video",
@@ -21,7 +22,8 @@
     "create-post": "node scripts/create-post.mjs",
     "generate:posts": "node scripts/generate-posts.mjs",
     "check:posts": "npm run generate:posts && git diff --exit-code blog_store/posts-index.json",
-    "dev:api": "cross-env VITE_ENABLE_BACKEND_API=true VITE_API_BASE_URL=http://localhost:8091 vite --host localhost --port 8081 --strictPort"
+    "dev:api": "cross-env VITE_ENABLE_BACKEND_API=true VITE_API_BASE_URL=http://localhost:8091 vite --host localhost --port 8081 --strictPort",
+    "audit:all": "npm audit --audit-level=low"
   },
   "dependencies": {
     "@fontsource/roboto": "^5.3.0",
@@ -63,6 +65,15 @@
   },
   "overrides": {
     "esbuild": "^0.28.2",
-    "qs": "^6.16.1"
+    "qs": "^6.16.1",
+    "@stryker-mutator/core": {
+      "minimatch": "^11.0.21"
+    },
+    "editorconfig": {
+      "minimatch": "^11.0.21"
+    },
+    "js-beautify": {
+      "glob": "^15.0.9"
+    }
   }
 }

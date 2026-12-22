@@ -13,6 +13,8 @@ on:
       - "test/ut/composables/useDataTableView.spec.ts"
       - "test/ut/composables/useRankingServerPaging.spec.ts"
       - "stryker.config.mjs"
+      - "package.json"
+      - "package-lock.json"
   workflow_dispatch:
 
 permissions:
@@ -26,11 +28,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # StrykerJS 10はNode.js 22以上が必要なため、このジョブだけNode.js 22で動かす。
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
       - name: Install dependencies

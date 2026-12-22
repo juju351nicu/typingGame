@@ -2,32 +2,18 @@
 
 ## 自動監査
 
-GitHub Pagesへ配信する依存関係は、CIとdeployの両方で次のコマンドを実行し、moderate以上の警告があれば処理を停止します。
+CIとGitHub Pagesのデプロイは、`npm ci` の後に開発用と本番用の依存をまとめて監査します。low以上の警告があればステップは失敗します。ローカルで本番用だけを照合するコマンドも用意しています。
 
 ```bash
+npm run audit:all
 npm run audit:production
 ```
 
-ローカルでは開発用ツールも含めて確認します。
+## 2026-12-22の監査
 
-```bash
-npm audit
-```
+Node.js 24.18.1、npm 11.16.0で、コミット `6117a72` の全依存から高1件、中7件を検出しました。更新後は全依存・本番依存とも0件です。npmの件数には影響を受ける依存元も含まれます。
 
-## 2026-11-14の監査結果
-
-- 公開物に含まれる依存関係: 0件
-- 開発用依存関係を含む全体: npm 10.8.2ではmoderate 14件、npm 11.16.0ではmoderate 13件
-- high / critical: どちらも0件
-
-npm 10は`eslint-plugin-vue`のラッパーも1件として数えるため合計が異なります。基礎となる警告は、Stryker、typescript-eslint、Vue Test Utils等が内部で利用する`minimatch`、`glob`に由来します。公開済みの安全な版へ更新できる直接依存は更新しましたが、これらは上流パッケージが旧majorを指定しているため残っています。
-
-`overrides`で互換範囲外のmajorへ強制置換すると、lint、component test、mutation test自体の信頼性を損なう可能性があります。そのため本番依存の監査を必須にし、開発依存は上流の対応版が公開された時点で通常の更新として取り込みます。
-
-## GitHub Dependabotの未照合項目
-
-2026-11-14時点で、push時のGitHub表示にはdefault branchの29件（high 13件、moderate 13件、low 3件）が残っています。現在のlockfileに対する`npm audit`ではhighとlowを再現できず、Dependabot alert詳細を読む権限もこの監査環境にはありませんでした。
-
-そのため、この29件を解消済みとは扱いません。repository ownerがDependabot画面でpackage、manifest、依存経路、fixed versionを現在のlockfileと照合し、npm監査に出ないalertは別途対応します。CIの`audit:production`は公開依存のnpm advisoryを守るgateであり、GitHub側の非公開alert確認を代替するものではありません。
-
-`npm audit fix --force`は、監査表示だけを0件にする目的では実行しません。更新時はlockfileの差分を確認し、format、lint、typecheck、unit test、build、Playwright E2E、mutation testを通します。
+- `jsdom` 配下の `parse5` を互換範囲内の 8.1.1 へ更新しました。[parse5 Advisory](https://github.com/advisories/GHSA-wp8c-jm64-5g84)
+- 上流の指定範囲に修正版が入っていなかったため、Strykerと `editorconfig` 配下の `minimatch` を 11.0.21、`js-beautify` 配下の `glob` を 15.0.9 に解決する `overrides` を追加しました。対象は開発用の依存経路です。[minimatch Advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249) [minimatch Advisory](https://github.com/advisories/GHSA-c859-jr93-m5j4) [glob Advisory](https://github.com/advisories/GHSA-qxr8-q827-836c) [glob Advisory](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)
+- `npm ci`、Vitest、型検査、ESLint、ビルド、Stryker（95.69%）で更新後の互換性を確認しました。上流の指定範囲に修正版が入ったら、対象の `overrides` を外して同じ検証を行います。
+- 現在のロックファイルに `node-forge` は含まれていません。GitHubのDependabot一覧は権限が必要なため、この環境では再取得できませんでした。公開後は、リポジトリ所有者がdefault branchの警告とこのロックファイルを照合できます。

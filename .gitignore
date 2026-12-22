@@ -1,6 +1,7 @@
 node_modules
 .DS_Store
 dist
+dist-spring-boot
 dist-ssr
 *.local
 docs/work-log.md

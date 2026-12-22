@@ -134,14 +134,19 @@ const NOTIFICATION = {
   LINK_PATH_MAX_LENGTH: 200,
 } as const;
 
+/** JARでは画面と同じオリジンの /api を使う。 */
+const isSpringBootBuild = import.meta.env.MODE === "spring-boot";
+
 /** バックエンドAPI接続に関する設定 */
 const BACKEND_API = {
   /** バックエンドAPIを有効にするか */
-  ENABLED: import.meta.env.VITE_ENABLE_BACKEND_API === "true",
+  ENABLED:
+    isSpringBootBuild || import.meta.env.VITE_ENABLE_BACKEND_API === "true",
   /** バックエンドAPIのベースURL */
-  BASE_URL:
-    import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") ||
-    "http://localhost:8091",
+  BASE_URL: isSpringBootBuild
+    ? ""
+    : import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") ||
+      "http://localhost:8091",
 };
 
 export default {

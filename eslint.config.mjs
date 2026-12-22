@@ -10,6 +10,7 @@ export default tseslint.config(
       "blog_store/**",
       "coverage/**",
       "dist/**",
+      "dist-spring-boot/**",
       "node_modules/**",
       "playwright-report/**",
       "public/**",

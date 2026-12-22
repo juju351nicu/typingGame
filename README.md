@@ -225,6 +225,8 @@ npm run test:mutation
 npm run build
 ```
 
+GitHub Pages用の `dist/` は `/typingGame/` 配下で動作します。Spring BootのJARに同梱する場合は `npm run build:jar` で `dist-spring-boot/` を生成し、サイトのルートと同一オリジンの `/api/` を使います。バックエンドのMavenプロファイルで、依存のインストールからJARの作成まで実行できます。[JARの作成・起動手順](https://github.com/juju351nicu/typing-game-backend#vueを同梱したjar)
+
 ## 技術ブログ記事の追加
 
 ```bash
