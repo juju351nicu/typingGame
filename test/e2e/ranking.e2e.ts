@@ -1,4 +1,42 @@
-import { createScore, expect, seedGameScores, test } from "./support/fixtures";
+import { E2E_API_BASE_URL } from "./support/constants";
+import {
+  createScore,
+  expect,
+  fulfillApi,
+  seedGameScores,
+  test,
+} from "./support/fixtures";
+
+test("ランキングを直接開くとログインの復元後に自分の記録を取得する", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    sessionStorage.setItem(
+      "typingGame.authToken",
+      JSON.stringify({ accessToken: "e2e-token", tokenType: "Bearer" })
+    );
+  });
+  const playCount = page
+    .locator(".summary-card", { hasText: "プレイ回数" })
+    .locator(".summary-value");
+  await page.route(`${E2E_API_BASE_URL}/api/auth/me`, async (route) => {
+    if (route.request().method() === "GET") {
+      // ランキングの初期表示が完了してから、遅れてログインが復元される状況を再現する。
+      await expect(playCount).toHaveText("0");
+    }
+    await fulfillApi(route, {
+      id: 1,
+      loginEmail: "player@example.test",
+      role: "user",
+    });
+  });
+  await page.route(`${E2E_API_BASE_URL}/api/me/scores`, (route) =>
+    fulfillApi(route, [{ id: 1, ...createScore(0) }])
+  );
+
+  await page.goto("./scoresBoard");
+  await expect(playCount).toHaveText("1");
+});
 
 test.describe("ランキング画面（自分の記録）", () => {
   test.beforeEach(async ({ page }) => {

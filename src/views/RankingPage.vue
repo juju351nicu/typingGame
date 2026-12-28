@@ -6,6 +6,7 @@ import AppTabs from "@/components/AppTabs.vue";
 import RankingSummaryPanel from "@/components/RankingSummaryPanel.vue";
 import RankingTablePanel from "@/components/RankingTablePanel.vue";
 import RankingTrendPanel from "@/components/RankingTrendPanel.vue";
+import { useAuthStore } from "@/stores/auth";
 import { useGameScoresStore } from "@/stores/gameScores";
 import {
   getRankingRankClass,
@@ -21,8 +22,14 @@ import type { GameScore, RankingQuery } from "@/types/interfaces";
 
 /** 保存済みスコアを管理するストア */
 const gameScoresStore = useGameScoresStore();
+const authStore = useAuthStore();
 
-void gameScoresStore.loadMyGameScoresIfAvailable();
+// 直リンクや再読み込みでログイン状態が復元されたときにも、自分のスコアを読み込む。
+watch(
+  () => authStore.isLoggedIn,
+  () => gameScoresStore.loadMyGameScoresIfAvailable(),
+  { immediate: true }
+);
 
 /** 全体ランキングAPIから取得したスコア一覧 */
 const allRankingScores = ref<GameScore[]>([]);
