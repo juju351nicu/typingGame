@@ -71,7 +71,7 @@ jobs:
       - name: Build
         env:
           VITE_ENABLE_BACKEND_API: "true"
-          VITE_API_BASE_URL: "https://api.clipdev.jp"
+          VITE_API_BASE_URL: "https://api.limapul.com"
         run: npm run build
 
       - name: Setup Pages

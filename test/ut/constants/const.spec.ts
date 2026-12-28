@@ -16,7 +16,7 @@ describe("constants", () => {
   it("JAR用ビルドでは環境変数にかかわらず同一オリジンAPIを使う", async () => {
     vi.stubEnv("MODE", "spring-boot");
     vi.stubEnv("VITE_ENABLE_BACKEND_API", "false");
-    vi.stubEnv("VITE_API_BASE_URL", "https://api.clipdev.jp");
+    vi.stubEnv("VITE_API_BASE_URL", "https://api.limapul.com");
     const { default: Const } = await import("@/constants/const");
 
     expect(Const.BACKEND_API.ENABLED).toBe(true);
